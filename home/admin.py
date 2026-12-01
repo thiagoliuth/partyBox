@@ -20,6 +20,10 @@ class MensagemAdmin(admin.ModelAdmin):
     list_filter = ("categoria",)
     search_fields = ("titulo", "conteudo")
 
+class EventoImageInline(admin.TabularInline):
+    model = EventoImage
+    extra = 1
+    readonly_fields = ("criado_em",)
 
 @admin.register(Evento)
 class EventoAdmin(admin.ModelAdmin):
@@ -32,9 +36,11 @@ class EventoAdmin(admin.ModelAdmin):
         "ehPago",
         "ehPublico",
         "mediaClassificacao",
+        "cupom_valido",
     )
     list_filter = ("categoria", "ehPago", "ehPublico")
     search_fields = ("nome", "descricao", "usuario__username", "usuario__email")
+    inlines = [EventoImageInline]
 
 
 @admin.register(Usuario)

@@ -160,7 +160,8 @@ def editar_evento(request, pk):
     if request.method == "POST":
         form = EventoForm(request.POST, request.FILES, instance=evento, prefix="editar")
         if form.is_valid():
-            form.save()
+            evento = form.save()
+            form.salvar_imagens(evento)
             messages.success(request, "Evento atualizado com sucesso.")
             return redirect("meus_eventos")
     else:
@@ -187,6 +188,7 @@ def cadastrar_evento(request):
         evento = form.save(commit=False)
         evento.usuario = request.user
         evento.save()
+        form.salvar_imagens(evento)
         return redirect("index")
 
     return render(request, "home/index.html", {**_mural_context(request), "evento_form": form})
@@ -213,8 +215,10 @@ def cadastro(request):
 
 def evento_detalhe(request, pk):
     evento = get_object_or_404(Evento.objects.select_related("categoria", "usuario"), pk=pk)
+    imagens = [evento.thumbnail] if evento.thumbnail else []
+    imagens += [item.image for item in evento.evento_images.order_by("criado_em")]
     return render(
         request,
         "home/evento_detalhe.html",
-        {"evento": evento, "encerrado": evento.dataEvento < timezone.localdate()}
+        {"evento": evento, "encerrado": evento.dataEvento < timezone.localdate(), "imagens": imagens}
     )

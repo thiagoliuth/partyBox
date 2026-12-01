@@ -50,6 +50,30 @@
         {% endfor %}
     </div>
 </section>
+<section class="evento-form-section" aria-labelledby="{{ prefix }}-imagens-titulo">
+    <h3 id="{{ prefix }}-imagens-titulo">Galeria de imagens</h3>
+    <div class="evento-form-grid">
+        <div class="form-field form-field-imagens">
+            <label for="{{ form.imagens.id_for_label }}">{{ form.imagens.label }}</label>
+            <div class="aa-file-control">{{ form.imagens }}</div>
+            {% if form.imagens.errors %}<div class="form-error">{{ form.imagens.errors }}</div>{% endif %}
+        </div>
+        {% if form.remover_imagens %}
+        <fieldset class="form-field form-field-remover_imagens">
+            <legend>{{ form.remover_imagens.label }}</legend>
+            <div class="aa-imagens-atuais">
+                {% for opcao in form.remover_imagens %}
+                <label class="aa-imagem-atual">
+                    {{ opcao.tag }}
+                    <img src="{{ opcao.data.value.instance.image.url }}" alt="">
+                    <span class="aa-sr-only">Remover imagem {{ forloop.counter }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        {% endif %}
+    </div>
+</section>
 <section class="evento-form-section" aria-labelledby="{{ prefix }}-cupom-titulo">
     <h3 id="{{ prefix }}-cupom-titulo">Cupom de divulgação (opcional)</h3>
     <div class="evento-form-grid">

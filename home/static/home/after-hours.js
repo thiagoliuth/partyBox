@@ -17,3 +17,22 @@
         }
     });
 })();
+
+(() => {
+    document.querySelectorAll("[data-carrossel]").forEach((carrossel) => {
+        const trilho = carrossel.querySelector(".aa-carrossel-trilho");
+        carrossel.querySelectorAll("[data-carrossel-passo]").forEach((botao) => {
+            botao.addEventListener("click", () => {
+                const passo = Number(botao.dataset.carrosselPasso);
+                const fim = trilho.scrollWidth - trilho.clientWidth;
+                if (passo > 0 && trilho.scrollLeft >= fim - 1) {
+                    trilho.scrollTo({ left: 0 });
+                } else if (passo < 0 && trilho.scrollLeft <= 1) {
+                    trilho.scrollTo({ left: fim });
+                } else {
+                    trilho.scrollBy({ left: passo * trilho.clientWidth });
+                }
+            });
+        });
+    });
+})();

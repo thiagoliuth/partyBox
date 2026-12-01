@@ -4,8 +4,7 @@
 {% block main_class %}aa-main{% endblock %}
 
 {% block content %}
-<div class="aa-page aa-evento-page"{% if evento.thumbnail %} style="--evento-fundo: url('{{ evento.thumbnail.url }}')"{% endif %}>
-    <article class="aa-evento-card">
+<div class="aa-page aa-evento-page"{% if imagens %} style="--evento-fundo: url('{{ imagens.0.url }}')"{% endif %}>   <article class="aa-evento-card">
         <a class="aa-text-link" href="{% url 'eventos' %}">{% include "includes/after_hours_icon.html" with icon="back" only %} Eventos</a>
 
         <header class="aa-evento-header">
@@ -15,8 +14,21 @@
             <p>Por @{{ evento.usuario.username }}</p>
         </header>
 
-        {# Fase 2: o carrossel entra aqui no lugar da capa #}
-        {% if evento.thumbnail %}<img class="aa-evento-capa" src="{{ evento.thumbnail.url }}" alt="">{% endif %}
+        {% if imagens %}
+        <section class="aa-carrossel" data-carrossel aria-roledescription="carrossel" aria-label="Imagens do evento">
+            <div class="aa-carrossel-trilho" tabindex="0">
+                {% for imagem in imagens %}
+                <figure class="aa-carrossel-slide" aria-roledescription="slide" aria-label="Imagem {{ forloop.counter }} de {{ imagens|length }}">
+                    <img src="{{ imagem.url }}" alt="" {% if not forloop.first %}loading="lazy"{% endif %}>
+                </figure>
+                {% endfor %}
+            </div>
+            {% if imagens|length > 1 %}
+            <button class="aa-carrossel-botao aa-carrossel-anterior" type="button" data-carrossel-passo="-1" aria-label="Imagem anterior">{% include "includes/after_hours_icon.html" with icon="back" only %}</button>
+            <button class="aa-carrossel-botao aa-carrossel-proxima" type="button" data-carrossel-passo="1" aria-label="Próxima imagem">{% include "includes/after_hours_icon.html" with icon="arrow" only %}</button>
+            {% endif %}
+        </section>
+        {% endif %}
 
         <dl class="aa-evento-info">
             <div>
