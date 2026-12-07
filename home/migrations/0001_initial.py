@@ -9,114 +9,304 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
-        ('auth', '0012_alter_user_first_name_max_length'),
+        ("auth", "0012_alter_user_first_name_max_length"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Categoria',
+            name="Categoria",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('tipo', models.CharField(choices=[('musica', 'Música'), ('teatro', 'Teatro'), ('danca', 'Dança'), ('culinaria', 'Culinária'), ('esporte', 'Esporte'), ('arte', 'Arte'), ('festa', 'Festa'), ('rave', 'Rave')], max_length=20)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "tipo",
+                    models.CharField(
+                        choices=[
+                            ("musica", "Música"),
+                            ("teatro", "Teatro"),
+                            ("danca", "Dança"),
+                            ("culinaria", "Culinária"),
+                            ("esporte", "Esporte"),
+                            ("arte", "Arte"),
+                            ("festa", "Festa"),
+                            ("rave", "Rave"),
+                        ],
+                        max_length=20,
+                    ),
+                ),
             ],
             options={
-                'ordering': ['tipo'],
+                "ordering": ["tipo"],
             },
         ),
         migrations.CreateModel(
-            name='Usuario',
+            name="Usuario",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('password', models.CharField(max_length=128, verbose_name='password')),
-                ('last_login', models.DateTimeField(blank=True, null=True, verbose_name='last login')),
-                ('is_superuser', models.BooleanField(default=False, help_text='Designates that this user has all permissions without explicitly assigning them.', verbose_name='superuser status')),
-                ('username', models.CharField(error_messages={'unique': 'A user with that username already exists.'}, help_text='Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.', max_length=150, unique=True, validators=[django.contrib.auth.validators.UnicodeUsernameValidator()], verbose_name='username')),
-                ('first_name', models.CharField(blank=True, max_length=150, verbose_name='first name')),
-                ('last_name', models.CharField(blank=True, max_length=150, verbose_name='last name')),
-                ('is_staff', models.BooleanField(default=False, help_text='Designates whether the user can log into this admin site.', verbose_name='staff status')),
-                ('is_active', models.BooleanField(default=True, help_text='Designates whether this user should be treated as active. Unselect this instead of deleting accounts.', verbose_name='active')),
-                ('date_joined', models.DateTimeField(default=django.utils.timezone.now, verbose_name='date joined')),
-                ('email', models.EmailField(max_length=254, unique=True)),
-                ('data_nascimento', models.DateField(blank=True, null=True)),
-                ('bio', models.TextField(blank=True)),
-                ('groups', models.ManyToManyField(blank=True, help_text='The groups this user belongs to. A user will get all permissions granted to each of their groups.', related_name='user_set', related_query_name='user', to='auth.group', verbose_name='groups')),
-                ('user_permissions', models.ManyToManyField(blank=True, help_text='Specific permissions for this user.', related_name='user_set', related_query_name='user', to='auth.permission', verbose_name='user permissions')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("password", models.CharField(max_length=128, verbose_name="password")),
+                (
+                    "last_login",
+                    models.DateTimeField(
+                        blank=True, null=True, verbose_name="last login"
+                    ),
+                ),
+                (
+                    "is_superuser",
+                    models.BooleanField(
+                        default=False,
+                        help_text="Designates that this user has all permissions without explicitly assigning them.",
+                        verbose_name="superuser status",
+                    ),
+                ),
+                (
+                    "username",
+                    models.CharField(
+                        error_messages={
+                            "unique": "A user with that username already exists."
+                        },
+                        help_text="Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.",
+                        max_length=150,
+                        unique=True,
+                        validators=[
+                            django.contrib.auth.validators.UnicodeUsernameValidator()
+                        ],
+                        verbose_name="username",
+                    ),
+                ),
+                (
+                    "first_name",
+                    models.CharField(
+                        blank=True, max_length=150, verbose_name="first name"
+                    ),
+                ),
+                (
+                    "last_name",
+                    models.CharField(
+                        blank=True, max_length=150, verbose_name="last name"
+                    ),
+                ),
+                (
+                    "is_staff",
+                    models.BooleanField(
+                        default=False,
+                        help_text="Designates whether the user can log into this admin site.",
+                        verbose_name="staff status",
+                    ),
+                ),
+                (
+                    "is_active",
+                    models.BooleanField(
+                        default=True,
+                        help_text="Designates whether this user should be treated as active. Unselect this instead of deleting accounts.",
+                        verbose_name="active",
+                    ),
+                ),
+                (
+                    "date_joined",
+                    models.DateTimeField(
+                        default=django.utils.timezone.now, verbose_name="date joined"
+                    ),
+                ),
+                ("email", models.EmailField(max_length=254, unique=True)),
+                ("data_nascimento", models.DateField(blank=True, null=True)),
+                ("bio", models.TextField(blank=True)),
+                (
+                    "groups",
+                    models.ManyToManyField(
+                        blank=True,
+                        help_text="The groups this user belongs to. A user will get all permissions granted to each of their groups.",
+                        related_name="user_set",
+                        related_query_name="user",
+                        to="auth.group",
+                        verbose_name="groups",
+                    ),
+                ),
+                (
+                    "user_permissions",
+                    models.ManyToManyField(
+                        blank=True,
+                        help_text="Specific permissions for this user.",
+                        related_name="user_set",
+                        related_query_name="user",
+                        to="auth.permission",
+                        verbose_name="user permissions",
+                    ),
+                ),
             ],
             options={
-                'ordering': ['username'],
+                "ordering": ["username"],
             },
             managers=[
-                ('objects', django.contrib.auth.models.UserManager()),
+                ("objects", django.contrib.auth.models.UserManager()),
             ],
         ),
         migrations.CreateModel(
-            name='Evento',
+            name="EventoBase",
             fields=[
-                ('idEvento', models.AutoField(primary_key=True, serialize=False)),
-                ('nome', models.CharField(max_length=120)),
-                ('descricao', models.TextField()),
-                ('criado_em', models.DateTimeField(auto_now_add=True)),
-                ('dataEvento', models.DateField()),
-                ('horarioEvento', models.TimeField()),
-                ('siglaEstado', models.CharField(max_length=2)),
-                ('cidade', models.CharField(max_length=80)),
-                ('bairro', models.CharField(max_length=80)),
-                ('rua', models.CharField(max_length=80)),
-                ('numero', models.CharField(max_length=10)),
-                ('votosPositivos', models.IntegerField(default=0)),
-                ('votosNegativos', models.IntegerField(default=0)),
-                ('mediaClassificacao', models.FloatField(default=0.0)),
-                ('ehPago', models.BooleanField(default=False)),
-                ('ehPublico', models.BooleanField(default=True)),
-                ('linkSite', models.URLField(blank=True, null=True)),
-                ('linkInstagram', models.URLField(blank=True, null=True)),
-                ('thumbnail', models.ImageField(blank=True, null=True, upload_to='thumbnails/')),
-                ('categoria', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='eventos', to='home.categoria')),
-                ('usuario', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='eventos', to=settings.AUTH_USER_MODEL)),
+                ("idEvento", models.AutoField(primary_key=True, serialize=False)),
+                ("nome", models.CharField(max_length=120)),
+                ("descricao", models.TextField()),
+                ("criado_em", models.DateTimeField(auto_now_add=True)),
+                ("dataEvento", models.DateField()),
+                ("horarioEvento", models.TimeField()),
+                ("siglaEstado", models.CharField(max_length=2)),
+                ("cidade", models.CharField(max_length=80)),
+                ("bairro", models.CharField(max_length=80)),
+                ("rua", models.CharField(max_length=80)),
+                ("numero", models.CharField(max_length=10)),
+                ("votosPositivos", models.IntegerField(default=0)),
+                ("votosNegativos", models.IntegerField(default=0)),
+                ("mediaClassificacao", models.FloatField(default=0.0)),
+                ("ehPago", models.BooleanField(default=False)),
+                ("ehPublico", models.BooleanField(default=True)),
+                ("linkSite", models.URLField(blank=True, null=True)),
+                ("linkInstagram", models.URLField(blank=True, null=True)),
+                (
+                    "thumbnail",
+                    models.ImageField(blank=True, null=True, upload_to="thumbnails/"),
+                ),
+                (
+                    "categoria",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="eventos",
+                        to="home.categoria",
+                    ),
+                ),
+                (
+                    "usuario",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="eventos",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='Mensagem',
+            name="Mensagem",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('titulo', models.CharField(max_length=120)),
-                ('conteudo', models.TextField()),
-                ('autor', models.CharField(default='Anônimo', max_length=80)),
-                ('criada_em', models.DateTimeField(auto_now_add=True)),
-                ('categoria', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='mensagens', to='home.categoria')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("titulo", models.CharField(max_length=120)),
+                ("conteudo", models.TextField()),
+                ("autor", models.CharField(default="Anônimo", max_length=80)),
+                ("criada_em", models.DateTimeField(auto_now_add=True)),
+                (
+                    "categoria",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="mensagens",
+                        to="home.categoria",
+                    ),
+                ),
             ],
             options={
-                'ordering': ['-criada_em'],
+                "ordering": ["-criada_em"],
             },
         ),
         migrations.CreateModel(
-            name='EventoImage',
+            name="EventoImage",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('image', models.ImageField(upload_to='evento_images/')),
-                ('criado_em', models.DateTimeField(auto_now_add=True)),
-                ('evento', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='evento_images', to='home.evento')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("image", models.ImageField(upload_to="evento_images/")),
+                ("criado_em", models.DateTimeField(auto_now_add=True)),
+                (
+                    "evento",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="evento_images",
+                        to="home.eventobase",
+                    ),
+                ),
             ],
             options={
-                'ordering': ['-criado_em'],
-                'constraints': [models.UniqueConstraint(fields=('image', 'evento'), name='unique_image_evento')],
+                "ordering": ["-criado_em"],
+                "constraints": [
+                    models.UniqueConstraint(
+                        fields=("image", "evento"), name="unique_image_evento"
+                    )
+                ],
             },
         ),
         migrations.CreateModel(
-            name='InteracaoEvento',
+            name="InteracaoEvento",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('interaction_type', models.CharField(choices=[('like', 'Like'), ('dislike', 'Dislike')], max_length=10)),
-                ('interacted_at', models.DateTimeField(auto_now_add=True)),
-                ('evento', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='home.evento')),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "interaction_type",
+                    models.CharField(
+                        choices=[("like", "Like"), ("dislike", "Dislike")],
+                        max_length=10,
+                    ),
+                ),
+                ("interacted_at", models.DateTimeField(auto_now_add=True)),
+                (
+                    "evento",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="home.eventobase",
+                    ),
+                ),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'constraints': [models.UniqueConstraint(fields=('user', 'evento'), name='unique_user_evento_interaction')],
+                "constraints": [
+                    models.UniqueConstraint(
+                        fields=("user", "evento"), name="unique_user_evento_interaction"
+                    )
+                ],
             },
         ),
     ]

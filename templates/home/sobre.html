@@ -1,18 +1,31 @@
 {% extends "base.html" %}
 
-{% block title %}Sobre{% endblock %}
+{% block title %}Sobre o PartyBoxd{% endblock %}
 
 {% block content %}
-
-<main class="container mx-auto px-6 py-12 max-w-3xl">
-    <h1 class="text-5xl font-bold mb-6">Sobre este projeto</h1>
-    <p class="text-lg text-slate-300 leading-relaxed">
-        Este site é um exemplo da aula de Programação Web. Ele usa
-        <strong>Django</strong> como framework backend, <strong>SQLite</strong>
-        como banco de dados, <strong>Tailwind CSS</strong> via CDN para
-        estilização e roda dentro de um container <strong>Docker</strong>.
-    </p>
-</main>
-
-
+<article class="aa-page aa-about">
+    <header class="aa-page-heading">
+        <p class="aa-kicker">Sobre o projeto</p>
+        <h1>Sobre o <em>PartyBoxd.</em></h1>
+        <p>Uma agenda pra descobrir o que acontece na cidade.</p>
+    </header>
+    <div class="aa-about-content">
+        <section aria-labelledby="proposta-titulo">
+            <p class="aa-kicker">A ideia</p>
+            <h2 id="proposta-titulo">O que tem pra fazer?</h2>
+            <p>O PartyBoxd reúne festas, shows, feiras e outros eventos num só lugar. Escolha uma localidade para ver o que vem por aí ou cadastre um evento para compartilhar com outras pessoas.</p>
+        </section>
+        <section aria-labelledby="projeto-titulo">
+            <p class="aa-kicker">Créditos</p>
+            <h2 id="projeto-titulo">Quem fez</h2>
+            <dl>
+                <div><dt>Desenvolvimento</dt><dd>Luiz Victor, Thalles Felipe e Thiago Ayolphi Liuth</dd></div>
+                <div><dt>Disciplina</dt><dd>Programação Web · Ciência da Computação</dd></div>
+                <div><dt>Universidade</dt><dd>Universidade Federal de Ouro Preto · 2026</dd></div>
+                <div><dt>Tecnologias</dt><dd>Django, SQLite, Tailwind CSS e Docker</dd></div>
+            </dl>
+        </section>
+    </div>
+    <a href="{% url 'index' %}" class="aa-text-link">{% include "includes/after_hours_icon.html" with icon="back" only %} Voltar ao mural</a>
+</article>
 {% endblock %}

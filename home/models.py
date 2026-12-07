@@ -1,22 +1,33 @@
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils import timezone
+from django.urls import reverse
 
 class Categoria(models.Model):
     class CategoriaType(models.TextChoices):
-        MUSICA = 'musica', 'Música'
-        TEATRO = 'teatro', 'Teatro'
-        DANCA = 'danca', 'Dança'
-        CULINARIA = 'culinaria', 'Culinária'
-        ESPORTE = 'esporte', 'Esporte'
-        ARTE = 'arte', 'Arte'
-        FESTA = 'festa', 'Festa'
-        RAVE = 'rave', 'Rave'
-        
-    tipo = models.CharField(max_length=20, choices=CategoriaType.choices)
+        MUSICA = "musica", "Música"
+        TEATRO = "teatro", "Teatro"
+        DANCA = "danca", "Dança"
+        CULINARIA = "culinaria", "Culinária"
+        ESPORTE = "esporte", "Esporte"
+        ARTE = "arte", "Arte"
+        FESTA = "festa", "Festa"
+        RAVE = "rave", "Rave"
+        PALESTRA = "palestra", "Palestra e Workshop"
+        CULTURA_POPULAR = "cultura_popular", "Cultura Popular"
+        FEIRA = "feira", "Feira"
+        CINEMA = "cinema", "Cinema"
+        INFANTIL = "infantil", "Infantil"
+        OUTROS = "outros", "Outros"
+
+
+    tipo = models.CharField(max_length=20, choices=CategoriaType.choices, unique=True)
 
     class Meta:
         ordering = ["tipo"]
+        verbose_name = "Categoria"
+        verbose_name_plural = "Categorias"
 
     def __str__(self):
         return self.get_tipo_display()
@@ -29,6 +40,8 @@ class Usuario(AbstractUser):
 
     class Meta:
         ordering = ["username"]
+        verbose_name = "Usuário"
+        verbose_name_plural = "Usuários"
 
     def __str__(self):
         return self.get_full_name() or self.username
@@ -36,30 +49,30 @@ class Usuario(AbstractUser):
 
 class InteracaoEvento(models.Model):
     class InteractionType(models.TextChoices):
-        LIKE = 'like', 'Like'
-        DISLIKE = 'dislike', 'Dislike'
+        LIKE = "like", "Like"
+        DISLIKE = "dislike", "Dislike"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    evento = models.ForeignKey('Evento', on_delete=models.CASCADE)
+    evento = models.ForeignKey("Evento", on_delete=models.CASCADE)
     interaction_type = models.CharField(max_length=10, choices=InteractionType.choices)
     interacted_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["user", "evento"],
-                name="unique_user_evento_interaction"
+                fields=["user", "evento"], name="unique_user_evento_interaction"
             )
         ]
+
 
 class Evento(models.Model):
     idEvento = models.AutoField(primary_key=True)
     nome = models.CharField(max_length=120)
     descricao = models.TextField()
     criado_em = models.DateTimeField(auto_now_add=True)
-    dataEvento = models.DateField()
-    horarioEvento = models.TimeField()
-    siglaEstado = models.CharField(max_length=2)
+    dataEvento = models.DateField("Data do evento")
+    horarioEvento = models.TimeField("Horário do evento")
+    siglaEstado = models.CharField("Estado", max_length=2)
     cidade = models.CharField(max_length=80)
     bairro = models.CharField(max_length=80)
     rua = models.CharField(max_length=80)
@@ -69,57 +82,82 @@ class Evento(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="eventos"
+        related_name="eventos",
     )
     votosPositivos = models.IntegerField(default=0)
     votosNegativos = models.IntegerField(default=0)
     mediaClassificacao = models.FloatField(default=0.0)
-    ehPago = models.BooleanField(default=False)
-    ehPublico = models.BooleanField(default=True)
+    ehPago = models.BooleanField("O evento é pago?", default=False)
+    ehPublico = models.BooleanField("O evento é público?", default=True)
     linkSite = models.URLField(blank=True, null=True)
     linkInstagram = models.URLField(blank=True, null=True)
-    thumbnail = models.ImageField(upload_to='thumbnails/', blank=True, null=True)
+    cupom_codigo = models.CharField("Código do cupom", max_length=30, blank=True)
+    cupom_descricao = models.CharField("Descrição do cupom", max_length=120, blank=True)
+    cupom_dataExpiracao = models.DateField("Validade do cupom", blank=True, null=True)
+    thumbnail = models.ImageField(upload_to="thumbnails/", blank=True, null=True)
     usuario = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="eventos"
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="eventos"
     )
 
+    class Meta:
+        verbose_name = "Evento"
+        verbose_name_plural = "Eventos"
+
+    @property
+    def cupom_valido(self):
+        if not self.cupom_codigo:
+            return False
+        validade = self.cupom_dataExpiracao or self.dataEvento
+        return validade >= timezone.localdate()
+
+    def __str__(self):
+        return self.nome
+
+    def get_absolute_url(self):
+        return reverse("evento_detalhe", args=[self.pk])
+
+    @property
+    def endereco(self):
+        return f"{self.rua}, {self.numero} - {self.bairro}, {self.cidade} - {self.siglaEstado}"
 
 class EventoImage(models.Model):
-    image = models.ImageField(upload_to='evento_images/')
-    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='evento_images')
+    image = models.ImageField(upload_to="evento_images/")
+    evento = models.ForeignKey(
+        Evento, on_delete=models.CASCADE, related_name="evento_images"
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-criado_em"]
+        verbose_name = "Imagem de evento"
+        verbose_name_plural = "Imagens de evento"
         constraints = [
             models.UniqueConstraint(
-                fields=["image", "evento"],
-                name="unique_image_evento"
+                fields=["image", "evento"], name="unique_image_evento"
             )
         ]
 
     def __str__(self):
         return f"Imagem de {self.evento.nome}"
-    
+
+
 class Mensagem(models.Model):
     titulo = models.CharField(max_length=120)
     conteudo = models.TextField()
-    autor = models.CharField(max_length=80, default='Anônimo')
+    autor = models.CharField(max_length=80, default="Anônimo")
     criada_em = models.DateTimeField(auto_now_add=True)
     categoria = models.ForeignKey(
         Categoria,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="mensagens"
+        related_name="mensagens",
     )
 
-
     class Meta:
-        ordering = ['-criada_em']
+        ordering = ["-criada_em"]
+        verbose_name = "Mensagem"
+        verbose_name_plural = "Mensagens"
 
     def __str__(self):
         return self.titulo
-

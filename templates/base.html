@@ -1,41 +1,122 @@
-<!DOCTYPE html>
+{% load static %}
+<!doctype html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}PartyBox{% endblock %}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    {% block extra_head %}{% endblock %}
-</head>
-<body class="{% block body_class %}bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 min-h-screen text-slate-100{% endblock %}">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{% block title %}PartyBoxd{% endblock %}</title>
+        {% include "includes/fonts.html" %}
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            (() => {
+                let theme;
+                try { theme = localStorage.getItem("partyboxd-theme"); } catch (_) {}
+                if (theme !== "light" && theme !== "dark") {
+                    theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                }
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
+        <link rel="stylesheet" href="{% static 'home/theme.css' %}" />
+        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" href="{% static 'home/after-hours.css' %}" />
+        <script src="{% static 'home/theme.js' %}" defer></script>
+        <script src="{% static 'home/after-hours.js' %}" defer></script>
+        {% block extra_head %}{% endblock %}
+    </head>
+    <body
+        class="aa-shell {% block body_class %}{% endblock %}"
+    >
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        {% block header %}{% include "includes/after_hours_header.html" %}{% endblock %}
+        <main id="conteudo" class="{% block main_class %}aa-width aa-main{% endblock %}" tabindex="-1">
 
+            {% block content %}{% endblock %}
+        </main>
 
-    <header class="w-full mx-auto px-6 py-12 bg-slate-900/40 border-b border-slate-900/10 backdrop-blur">
-        {% block header %}
-        <nav class="container flex mx-auto items-center justify-between">
-            <a href="/" class="flex items-center gap-2 hover:opacity-90 transition">
-                <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="font-mono text-sm text-slate-300">PartyBox</span>
-            </a>
+        {% if user.is_authenticated %}{% include "home/includes/evento_modal.html" %}{% endif %}
+        {% include "home/includes/auth_modals.html" %}
 
-            <div class="flex items-center gap-6">
-                {% block nav_links %}
-                <a href="/" class="text-sm text-slate-300 hover:text-white transition">Inicio</a>
-                <a href="/sobre/" class="text-sm text-slate-300 hover:text-white transition">Sobre</a>
-                <a href="/admin/" class="text-sm text-slate-300 hover:text-white transition">Admin</a>
-                {% endblock %}
+        <footer class="aa-footer">
+            <div class="aa-width aa-footer-inner">
+                <div>
+                    <p class="aa-brand">{% include "includes/after_hours_icon.html" with icon="brand" only %} <span>PartyBoxd</span></p>
+                    <p>Uma agenda pra viver a cidade.</p>
+                </div>
+                <nav aria-label="Rodapé"><a href="{% url 'sobre' %}">Sobre o projeto {% include "includes/after_hours_icon.html" with icon="diagonal" only %}</a></nav>
+                <p class="aa-footer-copy">© {% now "Y" %} PartyBoxd</p>
             </div>
-        </nav>
-        {% endblock %}
-    </header>
+        </footer>
+        <script>
+            (() => {
+                let trigger = null;
 
-    <main class="container mx-auto px-6 py-12">
-        {% block content %}{% endblock %}
-    </main>
+                const dialog = document.getElementById("cadastro-evento");
+                if (dialog && typeof dialog.showModal === "function") {
+                    document.querySelectorAll("[data-evento-open]").forEach((button) => {
+                        button.addEventListener("click", () => {
+                            trigger = button;
+                            dialog.showModal();
+                        });
+                    });
+                    dialog.querySelectorAll("[data-evento-close]").forEach((button) => {
+                        button.addEventListener("click", () => dialog.close());
+                    });
+                    dialog.addEventListener("click", (event) => {
+                        if (event.target === dialog) dialog.close();
+                    });
+                    dialog.addEventListener("close", () => {
+                        if (trigger) trigger.focus();
+                    });
 
-    <footer class="w-full mx-auto px-6 py-4 bg-slate-900/40 border-b border-slate-900/10 backdrop-blur">
-        Feito para a aula de Programacao Web · Django 5.1
-    </footer>
+                    if (dialog.hasAttribute("data-evento-open-on-load") || window.location.hash === "#cadastro-evento") {
+                        dialog.showModal();
+                    }
+                }
 
-</body>
+                document.querySelectorAll("[data-auth-open]").forEach((button) => {
+                    button.addEventListener("click", () => {
+                        const target = document.getElementById(button.dataset.authOpen);
+                        if (target && typeof target.showModal === "function") {
+                            trigger = button;
+                            target.showModal();
+                        }
+                    });
+                });
+
+                document.querySelectorAll("[data-auth-close]").forEach((button) => {
+                    button.addEventListener("click", () => {
+                        const currentDialog = button.closest("dialog");
+                        if (currentDialog) currentDialog.close();
+                    });
+                });
+
+                document.querySelectorAll("[data-auth-switch]").forEach((button) => {
+                    button.addEventListener("click", () => {
+                        const currentDialog = button.closest("dialog");
+                        const nextDialog = document.getElementById(button.dataset.authSwitch);
+                        if (currentDialog) currentDialog.close();
+                        if (nextDialog && typeof nextDialog.showModal === "function") {
+                            nextDialog.showModal();
+                        }
+                    });
+                });
+
+                document.querySelectorAll("#modal-login, #modal-cadastro").forEach((authDialog) => {
+                    authDialog.addEventListener("click", (event) => {
+                        if (event.target === authDialog) authDialog.close();
+                    });
+                    authDialog.addEventListener("close", () => {
+                        if (trigger) trigger.focus();
+                    });
+                    if (
+                        authDialog.hasAttribute("data-auth-open-on-load") ||
+                        window.location.hash === `#${authDialog.id}`
+                    ) {
+                        authDialog.showModal();
+                    }
+                });
+            })();
+        </script>
+    </body>
 </html>

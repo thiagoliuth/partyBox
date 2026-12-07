@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Meus eventos • PartyBoxd{% endblock %}
+
+{% block content %}
+<div class="aa-page aa-collection">
+    {% if messages %}
+    <div class="aa-messages" role="status">
+        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    <header class="aa-page-heading aa-collection-heading">
+        <div>
+            <p class="aa-kicker">Sua agenda</p>
+            <h1>Meus <em>eventos.</em></h1>
+            <p>Encontre e edite os eventos que você cadastrou.</p>
+        </div>
+        {% if eventos %}{% include "includes/after_hours_create.html" %}{% endif %}
+    </header>
+
+    <form class="aa-collection-filter" method="get" action="{% url 'meus_eventos' %}">
+        <div class="aa-field">
+            <label for="ordem-meus-eventos">Ordenar por</label>
+            <select class="aa-input" id="ordem-meus-eventos" name="ordem">
+                <option value="nome" {% if ordem == "nome" %}selected{% endif %}>Nome (A–Z)</option>
+                <option value="data" {% if ordem == "data" %}selected{% endif %}>Data (crescente)</option>
+            </select>
+        </div>
+        <button class="aa-button aa-button-outline" type="submit">Aplicar</button>
+    </form>
+
+    {% if eventos %}
+    <section class="aa-editorial-section aa-collection-section" aria-labelledby="meus-proximos">
+        <header class="aa-section-heading">
+            <div><p class="aa-kicker">Em cartaz</p><h2 id="meus-proximos">Acontecem em breve</h2></div>
+        </header>
+        {% if eventos_futuros %}
+        <ul class="aa-card-grid aa-card-grid-collection">
+            {% for evento in eventos_futuros %}<li>{% include "home/includes/after_hours_event_card.html" with variante="compact" acao="editar" %}</li>{% endfor %}
+        </ul>
+        {% else %}
+        <div class="aa-empty"><h3>Nenhum evento marcado.</h3><p>Seus próximos eventos vão aparecer aqui.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="aa-editorial-section aa-collection-section" aria-labelledby="meus-encerrados">
+        <header class="aa-section-heading">
+            <div><p class="aa-kicker">Arquivo</p><h2 id="meus-encerrados">Já encerrados</h2></div>
+        </header>
+        {% if eventos_encerrados %}
+        <ul class="aa-card-grid aa-card-grid-collection">
+            {% for evento in eventos_encerrados %}<li>{% include "home/includes/after_hours_event_card.html" with variante="compact" acao="editar" %}</li>{% endfor %}
+        </ul>
+        {% else %}
+        <div class="aa-empty"><h3>Nenhum evento encerrado.</h3><p>Os eventos que já aconteceram ficam neste arquivo.</p></div>
+        {% endif %}
+    </section>
+    {% else %}
+    <div class="aa-empty aa-collection-empty">
+        <h2>Você ainda não cadastrou eventos.</h2>
+        <p>Cadastre o primeiro para incluí-lo na sua agenda.</p>
+        {% include "includes/after_hours_create.html" %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

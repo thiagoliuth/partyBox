@@ -1,70 +1,162 @@
 {% extends "base.html" %}
-
-{% block title %}PartyBox{% endblock %}
-
+{% block title %}Mural • PartyBoxd{% endblock %}
 {% block content %}
+<div class="aa-page aa-mural">
+    <section
+        class="aa-masthead {% if destaque %}aa-masthead-with-feature{% endif %}"
+        aria-labelledby="mural-titulo"
+    >
+        <div class="aa-masthead-copy">
+            <div class="aa-masthead-label">
+                <span class="aa-kicker">Mural</span>
+            </div>
+            <h1 id="mural-titulo">A cidade <em>em cartaz.</em></h1>
+            <p>Shows, festas, feiras e outros bons motivos pra sair de casa.</p>
+            <div class="aa-masthead-actions">
+                <a
+                    class="aa-button aa-button-primary"
+                    href="{% url 'eventos' %}{% if localidade_selecionada %}?localidade={{ localidade_selecionada|urlencode }}{% endif %}"
+                >
+                    Explorar eventos {% include "includes/after_hours_icon.html" with icon="arrow" only %}
+                </a>
+                {% include "includes/after_hours_create.html" with tone="outline" %}
+            </div>
+        </div>
+        {% if destaque %}
+        <section class="aa-masthead-feature" aria-label="Em destaque">
+            {% include "home/includes/after_hours_event_card.html" with evento=destaque variante="feature" acao="mural" %}
+        </section>
+        {% endif %}
+    </section>
 
+    <form class="aa-locality" method="get" action="{% url 'index' %}">
+        <div class="aa-locality-heading">
+            {% include "includes/after_hours_icon.html" with icon="pin" only %}
+            <div>
+                <label class="aa-kicker" for="localidade-mural"
+                    >Localidade do mural</label
+                >
+                <p>{{ localidade_nome|default:"Todas as localidades" }}</p>
+            </div>
+        </div>
+        <div class="aa-locality-control">
+            <select class="aa-input" id="localidade-mural" name="localidade">
+                <option value="">Todas as localidades</option>
+                {% for localidade in localidades %}{% if localidade.valor %}
+                <option value="{{ localidade.valor }}" {% if localidade_selecionada == localidade.valor %}selected{% endif %}>
+                    {{ localidade.rotulo }}
+                </option>
+                {% endif %}{% endfor %}
+            </select>
+            <button type="submit" class="aa-button aa-button-outline">
+                Aplicar
+            </button>
+        </div>
+    </form>
 
-<section class="max-w-3xl">
-    <span class="inline-block px-3 py-1 bg-indigo-500/20 text-indigo-300 text-xs font-medium rounded-full mb-6">
-        E aí, como foi o rolê?
-    </span>
-    <h1 class="text-5xl md:text-6xl font-bold leading-tight mb-6">
-        Olá, <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-emerald-400">rolezeiro!</span>
-    </h1>
-    <p class="text-lg text-slate-300 mb-10 leading-relaxed">
-        Esta é a composição básica do PartyBox. Por enquanto isso aqui é tudo mato, mas logo logo você vai ver o que temos de bom por aqui!
-    </p>
-</section>
-
-<section class="grid md:grid-cols-3 gap-6 mb-16">
-    <article class="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:bg-white/10 transition">
-        <div class="text-3xl mb-3">🎉​</div>
-        <h2 class="text-xl font-semibold mb-2">Festas</h2>
-        <p class="text-slate-400 text-sm">Encontre as melhores festas da sua cidade.</p>
-    </article>
-    <article class="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:bg-white/10 transition">
-        <div class="text-3xl mb-3">📅​</div>
-        <h2 class="text-xl font-semibold mb-2">Eventos</h2>
-        <p class="text-slate-400 text-sm">Descubra os próximos eventos da sua região.</p>
-    </article>
-    <article class="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-6 hover:bg-white/10 transition">
-        <div class="text-3xl mb-3">🎤​</div>
-        <h2 class="text-xl font-semibold mb-2">Shows</h2>
-        <p class="text-slate-400 text-sm">Assista aos melhores shows da sua vida</p>
-    </article>
-</section>
-
-<section class="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-8 max-w-3xl">
-    <h2 class="text-2xl font-bold mb-4">Mensagens do banco de dados</h2>
-    <p class="text-slate-400 text-sm mb-6">
-        Os itens abaixo são lidos do SQLite. Adicione novos pelo
-        <a href="/admin/" class="text-indigo-300 underline hover:text-indigo-200">painel admin</a>.
-    </p>
-
-    {% if mensagens %}
-        <ul class="space-y-3">
-            {% for m in mensagens %}
-                <li class="border-l-2 border-emerald-400 pl-4 py-1">
-                    <h3 class="font-semibold">{{ m.titulo }}</h3>
-                    {% if m.categoria %}
-                        <span class="inline-block px-2 py-0.5 mt-1 bg-indigo-500/20 text-indigo-300 text-xs rounded-full">
-                            {{ m.categoria.nome }}
-                        </span>
-                    {% endif %}
-                    <p class="text-sm text-slate-300">{{ m.conteudo }}</p>
-                    <span class="text-xs text-slate-400"> por {{ m.autor }}</span>
-                    <span class="text-xs text-slate-500">{{ m.criada_em|date:"d/m/Y H:i" }}</span>
-                </li>
+    <section class="aa-editorial-section" aria-labelledby="fim-de-semana">
+        <header class="aa-section-heading">
+            <div>
+                <p class="aa-kicker">Sábado e domingo</p>
+                <h2 id="fim-de-semana">Neste fim de semana</h2>
+            </div>
+        </header>
+        {% if eventos_fim_de_semana %}
+        <ul class="aa-card-grid aa-card-grid-compact">
+            {% for evento in eventos_fim_de_semana %}
+            <li>
+                {% include "home/includes/after_hours_event_card.html" with variante="compact" acao="mural" %}
+            </li>
             {% endfor %}
         </ul>
-    {% else %}
-        <div class="text-center py-8 text-slate-400">
-            <p class="mb-2">Nenhuma mensagem ainda.</p>
-            <p class="text-sm">Crie uma no <a href="/admin/" class="text-indigo-300 underline">admin</a> para vê-la aqui.</p>
+        {% else %}
+        <div class="aa-empty">
+            <h3>Nada marcado para este fim de semana.</h3>
+            <p>
+                {% if localidade_selecionada %}Experimente outra localidade ou
+                confira as próximas datas.{% else %}Confira as próximas datas
+                para planejar sua saída.{% endif %}
+            </p>
         </div>
-    {% endif %}
-</section>
+        {% endif %}
+    </section>
 
+    <section class="aa-editorial-section" aria-labelledby="proximos-eventos">
+        <header class="aa-section-heading">
+            <div>
+                <p class="aa-kicker">Mais pra frente</p>
+                <h2 id="proximos-eventos">Próximos eventos</h2>
+            </div>
+            <a
+                class="aa-text-link"
+                href="{% url 'eventos' %}{% if localidade_selecionada %}?localidade={{ localidade_selecionada|urlencode }}{% endif %}"
+            >
+                Ver a agenda {% include "includes/after_hours_icon.html" with icon="arrow" only %}
+            </a>
+        </header>
+        {% if proximos_eventos %}
+        <ul class="aa-card-grid aa-card-grid-posters">
+            {% for evento in proximos_eventos %}
+            <li>
+                {% include "home/includes/after_hours_event_card.html" with variante="poster" acao="mural" %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="aa-empty">
+            <h3>
+                {% if destaque or eventos_fim_de_semana %}
+                Ainda não há outras datas na agenda.
+                {% else %}
+                Ainda não há próximos eventos{% if localidade_selecionada %} nesta localidade{% endif %}.
+                {% endif %}
+            </h3>
+            <p>
+                {% if localidade_selecionada %}Você pode ampliar a busca para
+                ver a agenda completa.{% else %}Conhece algo que vai acontecer?
+                Cadastre o evento no mural.{% endif %}
+            </p>
+            {% if localidade_selecionada %}
+            <a class="aa-text-link" href="{% url 'index' %}">
+                Ver todas as localidades {% include "includes/after_hours_icon.html" with icon="arrow" only %}
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
 
+    <section
+        class="aa-editorial-section aa-categories"
+        aria-labelledby="categorias-mural"
+    >
+        <header class="aa-section-heading">
+            <div>
+                <p class="aa-kicker">Do seu jeito</p>
+                <h2 id="categorias-mural">Explore por categoria</h2>
+            </div>
+        </header>
+        {% if categorias %}
+        <ul class="aa-category-index">
+            {% for categoria in categorias %}
+            <li>
+                <a
+                    data-category="{{ categoria.tipo }}"
+                    href="{% url 'eventos' %}?categoria={{ categoria.pk }}{% if localidade_selecionada %}&amp;localidade={{ localidade_selecionada|urlencode }}{% endif %}"
+                >
+                    {{ categoria.get_tipo_display }} {% include "includes/after_hours_icon.html" with icon="diagonal" only %}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="aa-empty">
+            <h3>Sem categorias para explorar por aqui.</h3>
+            <p>
+                Quando houver eventos com categoria, você poderá filtrar a
+                agenda por aqui.
+            </p>
+        </div>
+        {% endif %}
+    </section>
+</div>
 {% endblock %}
