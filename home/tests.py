@@ -1,4 +1,4 @@
-from datetime import date, time
+from datetime import date, time, timedelta
 from unittest.mock import patch
 
 from django.contrib import messages
@@ -8,7 +8,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 
 from .forms import EventoForm
-from .models import Categoria, Evento
+from .models import Categoria, Evento, InteracaoEvento
 
 
 class CadastroEventoTests(TestCase):
@@ -515,3 +515,125 @@ class DescobertaEventosTests(TestCase):
                     self.assertIn(erro, form.errors)
         self.assertEqual(respostas[-1][0].context["evento_form"]["nome"].value(), "Rascunho")
         self.assertFalse(Evento.objects.filter(nome="Rascunho").exists())
+
+
+class AvaliacaoEventoTests(TestCase):
+    hoje = date(2030, 12, 6)
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.organizador = get_user_model().objects.create_user(
+            username="organizador", email="organizador@example.com"
+        )
+        cls.visitante = get_user_model().objects.create_user(
+            username="visitante", email="visitante@example.com", password="senha-teste"
+        )
+        cls.evento = Evento.objects.create(
+            usuario=cls.organizador, nome="Festival encerrado",
+            dataEvento=cls.hoje - timedelta(days=1), horarioEvento=time(18),
+        )
+
+    def setUp(self):
+        calendario = patch("home.views.timezone.localdate", return_value=self.hoje)
+        calendario.start()
+        self.addCleanup(calendario.stop)
+        self.detalhe = self.evento.get_absolute_url()
+        self.secao_avaliacao = f"{self.detalhe}#avaliacao"
+        self.avaliar = reverse("avaliar_evento", args=[self.evento.pk])
+
+    def test_vota_e_troca_voto_recontando_as_interacoes_do_evento(self):
+        Evento.objects.filter(pk=self.evento.pk).update(
+            totalVotos=17, mediaClassificacao=4,
+        )
+        outro_evento = Evento.objects.create(
+            usuario=self.organizador, nome="Outro festival",
+            dataEvento=self.evento.dataEvento, horarioEvento=time(19),
+        )
+        InteracaoEvento.objects.create(
+            evento=outro_evento, user=self.visitante, meias_estrelas=10,
+        )
+
+        self.client.force_login(self.visitante)
+        response = self.client.post(self.avaliar, {"voto": "1"}, follow=True)
+        self.assertRedirects(response, self.secao_avaliacao)
+        self.assertContains(response, "Sua nota: 0,5 de 5")
+        voto = InteracaoEvento.objects.get(evento=self.evento, user=self.visitante)
+        self.assertEqual(voto.meias_estrelas, 1)
+        self.assertNota(1, 0.5)
+
+        self.client.force_login(self.organizador)
+        self.assertRedirects(self.client.post(self.avaliar, {"voto": "9"}), self.secao_avaliacao)
+        self.assertNota(2, 2.5)
+        self.assertContains(self.client.get(self.detalhe), "Nota 2,5 de 5")
+        self.assertContains(self.client.get(self.detalhe), "2 votos")
+        self.assertContains(self.client.get(reverse("eventos")), 'aria-label="Nota 2,5 · 2 votos"')
+
+        self.client.force_login(self.visitante)
+        for _ in range(2):
+            self.assertRedirects(self.client.post(self.avaliar, {"voto": "10"}), self.secao_avaliacao)
+        response = self.client.get(self.detalhe)
+        self.assertContains(response, 'value="10" checked', count=1)
+        self.assertContains(response, "Sua nota: 5 de 5")
+        self.assertEqual(InteracaoEvento.objects.filter(evento=self.evento).count(), 2)
+        voto.refresh_from_db()
+        self.assertEqual(voto.meias_estrelas, 10)
+        self.assertNota(2, 4.75)
+
+    def test_detalhe_destaca_apenas_o_voto_do_usuario_atual(self):
+        InteracaoEvento.objects.create(
+            evento=self.evento, user=self.visitante, meias_estrelas=7,
+        )
+        self.client.force_login(self.visitante)
+        response = self.client.get(self.detalhe)
+        self.assertContains(response, 'name="voto"', count=10)
+        self.assertContains(response, 'value="7" checked')
+        self.assertContains(response, "Sua nota: 3,5 de 5")
+
+        self.client.force_login(self.organizador)
+        response = self.client.get(self.detalhe)
+        self.assertNotRegex(response.text, r'name="voto"[^>]*\bchecked\b')
+        self.assertNotContains(response, "Sua nota:")
+
+    def test_anonimo_ve_link_de_login_com_retorno_ao_detalhe_e_nao_vota(self):
+        login = reverse("login")
+        response = self.client.get(self.detalhe)
+        self.assertContains(response, f'href="{login}?next={self.detalhe}"')
+        self.assertContains(response, "0 votos")
+        self.assertNotContains(response, 'name="voto"')
+        self.assertRedirects(self.client.post(self.avaliar, {"voto": "6"}), f"{login}?next={self.avaliar}")
+        self.assertFalse(InteracaoEvento.objects.exists())
+        self.assertRedirects(
+            self.client.post(login, {"username": "visitante", "password": "senha-teste", "next": self.detalhe}),
+            self.detalhe,
+        )
+
+    def test_rejeita_voto_em_eventos_de_hoje_ou_do_futuro(self):
+        self.client.force_login(self.visitante)
+        for dia in (self.hoje, self.hoje + timedelta(days=1)):
+            with self.subTest(dia=dia):
+                Evento.objects.filter(pk=self.evento.pk).update(dataEvento=dia)
+                response = self.client.post(self.avaliar, {"voto": "6"}, follow=True)
+                self.assertRedirects(response, self.detalhe)
+                self.assertNotContains(response, 'name="voto"')
+                self.assertContains(response, "A avaliação abre no dia seguinte ao evento.")
+                self.assertFalse(InteracaoEvento.objects.exists())
+                self.assertNota(0, 0.0)
+
+    def test_rejeita_metodo_incorreto_csrf_ausente_e_voto_invalido(self):
+        self.client.force_login(self.visitante)
+        self.assertEqual(self.client.get(self.avaliar).status_code, 405)
+        for dados in ({}, *({"voto": voto} for voto in ("like", "0", "11", "-1", "1.5"))):
+            with self.subTest(dados=dados):
+                self.assertEqual(self.client.post(self.avaliar, dados).status_code, 400)
+
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.visitante)
+        self.assertEqual(client.post(self.avaliar, {"voto": "6"}).status_code, 403)
+        inexistente = reverse("avaliar_evento", args=[self.evento.pk + 1000])
+        self.assertEqual(self.client.post(inexistente, {"voto": "6"}).status_code, 404)
+        self.assertFalse(InteracaoEvento.objects.exists())
+
+    def assertNota(self, total, media):
+        self.evento.refresh_from_db()
+        self.assertEqual(self.evento.totalVotos, total)
+        self.assertEqual(self.evento.mediaClassificacao, media)

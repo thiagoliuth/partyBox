@@ -4,14 +4,16 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
-from django.db.models import Case, When
+from django.db import transaction
+from django.db.models import Avg, Case, Count, F, When
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import EventoForm, UsuarioCreationForm
-from .models import Categoria, Evento
+from .models import Categoria, Evento, InteracaoEvento
 
 
 def _eventos_por_localidade(request):
@@ -160,7 +162,9 @@ def editar_evento(request, pk):
     if request.method == "POST":
         form = EventoForm(request.POST, request.FILES, instance=evento, prefix="editar")
         if form.is_valid():
-            evento = form.save()
+            evento = form.save(commit=False)
+            # Edits must not overwrite a rating updated since the event was loaded.
+            evento.save(update_fields=form.Meta.fields)
             form.salvar_imagens(evento)
             messages.success(request, "Evento atualizado com sucesso.")
             return redirect("meus_eventos")
@@ -213,12 +217,54 @@ def cadastro(request):
         {**_mural_context(request), "cadastro_form": form},
     )
 
+
 def evento_detalhe(request, pk):
     evento = get_object_or_404(Evento.objects.select_related("categoria", "usuario"), pk=pk)
+    encerrado = evento.dataEvento < timezone.localdate()
     imagens = [evento.thumbnail] if evento.thumbnail else []
     imagens += [item.image for item in evento.evento_images.order_by("criado_em")]
+    voto_atual = None
+    if encerrado and request.user.is_authenticated:
+        voto_atual = (
+            InteracaoEvento.objects.filter(evento=evento, user=request.user)
+            .values_list("meias_estrelas", flat=True)
+            .first()
+        )
     return render(
         request,
         "home/evento_detalhe.html",
-        {"evento": evento, "encerrado": evento.dataEvento < timezone.localdate(), "imagens": imagens}
+        {
+            "evento": evento,
+            "encerrado": encerrado,
+            "imagens": imagens,
+            "voto_atual": voto_atual,
+            "nota_atual": voto_atual / 2 if voto_atual is not None else None,
+            "opcoes_nota": [(valor, valor / 2) for valor in InteracaoEvento.OPCOES_NOTA],
+        },
     )
+
+
+@login_required
+@require_POST
+def avaliar_evento(request, pk):
+    voto = request.POST.get("voto", "")
+    if voto not in map(str, InteracaoEvento.OPCOES_NOTA):
+        return HttpResponseBadRequest("Escolha uma nota de meia estrela a cinco estrelas.")
+
+    evento = Evento.objects.filter(pk=pk)
+    with transaction.atomic():
+        # Write first to serialize voting before counting, including on SQLite.
+        encerrado = evento.filter(dataEvento__lt=timezone.localdate())
+        if not encerrado.update(dataEvento=F("dataEvento")):
+            get_object_or_404(evento)
+            return redirect("evento_detalhe", pk=pk)
+
+        InteracaoEvento.objects.update_or_create(
+            evento_id=pk, user=request.user, defaults={"meias_estrelas": int(voto)}
+        )
+        votos = InteracaoEvento.objects.filter(evento_id=pk).aggregate(
+            total=Count("pk"), media=Avg("meias_estrelas"),
+        )
+        evento.update(totalVotos=votos["total"], mediaClassificacao=votos["media"] / 2)
+
+    return redirect(f"{reverse('evento_detalhe', args=[pk])}#avaliacao")

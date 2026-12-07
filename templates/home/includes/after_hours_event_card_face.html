@@ -23,7 +23,7 @@
         {% if acao == "editar" %}
             <span class="aa-card-action">Editar {% include "includes/after_hours_icon.html" with icon="diagonal" only %}<span class="aa-sr-only"> — {{ evento.nome }}</span></span>
         {% else %}
-            {% with votos=evento.votosPositivos|add:evento.votosNegativos %}
+            {% with votos=evento.totalVotos %}
                 {% if votos %}<span class="aa-rating" aria-label="Nota {{ evento.mediaClassificacao|floatformat:1 }} · {{ votos }} {% if votos == 1 %}voto{% else %}votos{% endif %}"><span aria-hidden="true">★</span> {{ evento.mediaClassificacao|floatformat:1 }} <span class="aa-rating-votes">· {{ votos }} {% if votos == 1 %}voto{% else %}votos{% endif %}</span></span>{% endif %}
             {% endwith %}
             {% if variante == "feature" %}

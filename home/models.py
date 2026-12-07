@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.urls import reverse
@@ -48,20 +49,25 @@ class Usuario(AbstractUser):
 
 
 class InteracaoEvento(models.Model):
-    class InteractionType(models.TextChoices):
-        LIKE = "like", "Like"
-        DISLIKE = "dislike", "Dislike"
+    OPCOES_NOTA = range(1, 11)
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     evento = models.ForeignKey("Evento", on_delete=models.CASCADE)
-    interaction_type = models.CharField(max_length=10, choices=InteractionType.choices)
+    # Store each half-star as one unit so all permitted values are exact.
+    meias_estrelas = models.PositiveSmallIntegerField(
+        "Meias estrelas", validators=[MinValueValidator(1), MaxValueValidator(10)]
+    )
     interacted_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
                 fields=["user", "evento"], name="unique_user_evento_interaction"
-            )
+            ),
+            models.CheckConstraint(
+                condition=models.Q(meias_estrelas__in=range(1, 11)),
+                name="interacao_evento_nota_valida",
+            ),
         ]
 
 
@@ -84,8 +90,7 @@ class Evento(models.Model):
         blank=True,
         related_name="eventos",
     )
-    votosPositivos = models.IntegerField(default=0)
-    votosNegativos = models.IntegerField(default=0)
+    totalVotos = models.PositiveIntegerField(default=0)
     mediaClassificacao = models.FloatField(default=0.0)
     ehPago = models.BooleanField("O evento é pago?", default=False)
     ehPublico = models.BooleanField("O evento é público?", default=True)
